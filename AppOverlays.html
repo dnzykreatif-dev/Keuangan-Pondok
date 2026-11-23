@@ -10,11 +10,11 @@
 </div>
 
 <!-- Toast Notifications -->
-<div class="fixed bottom-4 right-4 z-[110] space-y-2">
+<div class="fixed top-4 right-4 left-4 sm:left-auto sm:top-auto sm:bottom-4 sm:right-4 z-[110] pointer-events-none space-y-2">
     <template x-for="toast in toasts" :key="toast.id">
-        <div x-show="toast.show" x-transition class="panel px-6 py-3 rounded-xl flex items-center gap-3 border-l-4"
-             :class="toast.type === 'success' ? 'border-success' : 'border-danger'">
-            <i :data-lucide="toast.type === 'success' ? 'check-circle' : 'alert-circle'" class="w-5 h-5" :class="toast.type === 'success' ? 'text-success' : 'text-danger'"></i>
+        <div x-show="toast.show" x-transition class="pointer-events-auto panel px-5 py-3 rounded-2xl flex items-center gap-3 border-l-4 shadow-lg backdrop-blur-md"
+             :class="toast.type === 'success' ? 'border-emerald-500 bg-white/95 text-slate-800' : 'border-rose-500 bg-white/95 text-slate-800'">
+            <i :data-lucide="toast.type === 'success' ? 'check-circle' : 'alert-circle'" class="w-5 h-5 shrink-0" :class="toast.type === 'success' ? 'text-emerald-600' : 'text-rose-600'"></i>
             <span class="text-sm font-medium" x-text="toast.message"></span>
         </div>
     </template>

@@ -1,74 +1,384 @@
-<aside :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-       class="app-sidebar fixed inset-y-0 left-0 z-50 w-[86vw] max-w-[280px] md:w-[280px] flex flex-col transition-transform duration-300 md:relative">
-    <div class="sidebar-logo flex items-center gap-3 px-6 py-5">
+<!-- Sidebar Navigation (Desktop & Mobile Drawer) - Mengikuti Apk Santri Analytics -->
+
+<!-- === 1. SIDEBAR DESKTOP === -->
+<aside class="app-sidebar hidden md:flex"
+       :class="sidebarStyle === 'emerald' ? 'sidebar-emerald' : 'sidebar-glass'"
+       aria-label="Navigasi Utama">
+
+  <!-- GLASS THEME HEADER -->
+  <template x-if="sidebarStyle !== 'emerald'">
+    <div class="sidebar-glass-header-wrap p-3 pb-2 space-y-2.5">
+      <div class="sidebar-glass-header-card theme-header rounded-2xl p-3.5 shadow-sm relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute right-6 -bottom-6 w-14 h-14 rounded-full bg-white/10 pointer-events-none"></div>
+
+        <div class="relative flex items-center gap-2.5 min-w-0">
+          <!-- Logo Squircle -->
+          <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/50 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+            <template x-if="settings.logo_url">
+              <img :src="settings.logo_url" alt="Logo" class="w-full h-full object-contain p-0.5">
+            </template>
+            <template x-if="!settings.logo_url">
+              <svg class="w-6 h-6" viewBox="0 0 46 48" fill="none">
+                <path d="M 8 45 L 8 20 C 8 8 23 2.5 23 2.5 C 23 2.5 38 8 38 20 L 38 45 Z" stroke="#FFF9C4" stroke-width="2.2" fill="#013829"/>
+                <path d="M 14 43 L 14 31 C 14 25 18 20.5 23 18.5 C 28 20.5 32 25 32 31 L 32 43 Z" fill="#FDE047"/>
+                <circle cx="23" cy="12.5" r="1.6" fill="#FFF9C4"/>
+              </svg>
+            </template>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-white/95 bg-black/20 px-2 py-0.5 rounded-full">💰 KEUANGAN PONDOK</span>
+              <span class="vip-badge text-[9px] px-1.5 py-0.5 rounded-full font-extrabold">PRO</span>
+            </div>
+            <h2 class="text-xs sm:text-sm font-extrabold leading-tight text-white truncate mt-1" x-text="settings.school_name || 'Keuangan Pondok'"></h2>
+            <p class="text-[10px] text-teal-100/90 truncate">Administrasi & SPP Pesantren</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Subcard: Saldo Kas -->
+      <div class="sidebar-glass-subcard w-full px-3 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex items-center justify-between text-left">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-700 shrink-0">
+            <span class="w-4 h-4 inline-flex items-center justify-center" x-html="navIcon('cash')"></span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-700/80">Saldo Kas Aktif</p>
+            <p class="text-xs font-black text-slate-800 truncate" x-text="formatCurrency(stats.cashBalance)"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- EMERALD THEME HEADER -->
+  <template x-if="sidebarStyle === 'emerald'">
+    <div class="app-sidebar-brand-wrapper">
+      <div class="app-sidebar-brand">
+        <div class="app-sidebar-mihrab-logo rounded-xl border border-amber-300/30 overflow-hidden">
+          <template x-if="settings.logo_url">
+            <img :src="settings.logo_url" alt="Logo" class="w-full h-full object-contain bg-white/10 p-0.5 rounded-xl">
+          </template>
+          <template x-if="!settings.logo_url">
+            <svg viewBox="0 0 46 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="emMihrabGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF9C4"/>
+                  <stop offset="25%" stop-color="#FDE047"/>
+                  <stop offset="60%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+                <linearGradient id="emDomeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="50%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+              <path d="M 8 45 L 8 20 C 8 8 23 2.5 23 2.5 C 23 2.5 38 8 38 20 L 38 45 Z" 
+                    stroke="url(#emMihrabGold)" stroke-width="2.2" fill="#013829"/>
+              <path d="M 12 43 L 12 21 C 12 11 23 6 23 6 C 23 6 34 11 34 21 L 34 43" 
+                    stroke="url(#emMihrabGold)" stroke-width="1" stroke-opacity="0.6"/>
+              <path d="M 14 43 L 14 31 C 14 25 18 20.5 23 18.5 C 28 20.5 32 25 32 31 L 32 43 Z" 
+                    fill="url(#emDomeGold)"/>
+              <line x1="23" y1="18.5" x2="23" y2="13.5" stroke="#FEF08A" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="23" cy="12.5" r="1.6" fill="#FFF9C4"/>
+            </svg>
+          </template>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-black uppercase tracking-wider text-amber-300">🕌 Keuangan Pondok</span>
+            <span class="vip-badge text-[8px] px-1 py-0.2 rounded-full">PRO</span>
+          </div>
+          <h2 class="font-black text-white text-sm leading-tight truncate mt-0.5" x-text="settings.school_name || 'Keuangan Pondok'"></h2>
+          <p class="text-[10px] text-emerald-200/90 font-medium truncate">Sistem Administrasi Keuangan</p>
+        </div>
+      </div>
+
+      <!-- Quick Subcard: Saldo Kas (Emerald) -->
+      <div class="mx-3 mt-2 px-3 py-2 rounded-2xl bg-emerald-950/70 border border-amber-300/30 flex items-center justify-between text-left shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+            <span class="w-4 h-4 inline-flex items-center justify-center" x-html="navIcon('cash')"></span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-amber-300/90">Saldo Kas Aktif</p>
+            <p class="text-xs font-black text-white truncate" x-text="formatCurrency(stats.cashBalance)"></p>
+          </div>
+        </div>
+      </div>
+      <!-- Golden Wave Ribbon -->
+      <div class="app-sidebar-top-wave" aria-hidden="true">
+        <svg viewBox="0 0 280 24" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="emTopGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#C89B3C" stop-opacity="0.2"/>
+              <stop offset="30%" stop-color="#FDE047" stop-opacity="0.9"/>
+              <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#C89B3C" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 18 C 60 6 120 8 180 20 C 220 26 260 12 280 6" stroke="url(#emTopGoldGrad)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </template>
+
+  <!-- NAVIGATION ITEMS -->
+  <nav class="app-sidebar-nav px-1 py-1">
+    <!-- Group: Utama -->
+    <div class="space-y-1">
+      <button type="button" @click="openView('dashboard')" class="app-sidebar-item" :class="{ 'is-active': view === 'dashboard' }">
+        <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('dashboard', view === 'dashboard') : ''" x-html="navIcon('dashboard')"></span>
+        <span class="app-sidebar-label-text flex-1">Dashboard</span>
+        <span class="app-sidebar-arrow-right" x-show="view === 'dashboard'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+      </button>
+      <button type="button" @click="openView('santri')" class="app-sidebar-item" :class="{ 'is-active': view === 'santri' }">
+        <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('santri', view === 'santri') : ''" x-html="navIcon('santri')"></span>
+        <span class="app-sidebar-label-text flex-1">Data Santri</span>
+        <span class="app-sidebar-arrow-right" x-show="view === 'santri'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+      </button>
+    </div>
+
+    <!-- Group: Operasional Keuangan -->
+    <div class="app-sidebar-section">
+      <div class="app-sidebar-section-header">
+        <span class="app-sidebar-section-title">Operasional Keuangan</span>
+        <span class="app-sidebar-section-line"></span>
+      </div>
+      <div class="space-y-1">
+        <button type="button" @click="openView('billing')" class="app-sidebar-item" :class="{ 'is-active': view === 'billing' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('billing', view === 'billing') : ''" x-html="navIcon('billing')"></span>
+          <span class="app-sidebar-label-text flex-1">Tagihan SPP</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'billing'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('payments')" class="app-sidebar-item" :class="{ 'is-active': view === 'payments' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('payments', view === 'payments') : ''" x-html="navIcon('payments')"></span>
+          <span class="app-sidebar-label-text flex-1">Pembayaran & QRIS</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'payments'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('arrears')" class="app-sidebar-item" :class="{ 'is-active': view === 'arrears' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('arrears', view === 'arrears') : ''" x-html="navIcon('arrears')"></span>
+          <span class="app-sidebar-label-text flex-1">Rekap Tunggakan</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'arrears'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('expenses')" class="app-sidebar-item" :class="{ 'is-active': view === 'expenses' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('expenses', view === 'expenses') : ''" x-html="navIcon('expenses')"></span>
+          <span class="app-sidebar-label-text flex-1">Pengeluaran</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'expenses'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('donations')" class="app-sidebar-item" :class="{ 'is-active': view === 'donations' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('donations', view === 'donations') : ''" x-html="navIcon('donations')"></span>
+          <span class="app-sidebar-label-text flex-1">Donasi & Infaq</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'donations'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('cash')" class="app-sidebar-item" :class="{ 'is-active': view === 'cash' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('cash', view === 'cash') : ''" x-html="navIcon('cash')"></span>
+          <span class="app-sidebar-label-text flex-1">Buku Kas</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'cash'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('development')" class="app-sidebar-item" :class="{ 'is-active': view === 'development' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('development', view === 'development') : ''" x-html="navIcon('development')"></span>
+          <span class="app-sidebar-label-text flex-1">Dana Pembangunan</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'development'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Group: Laporan & Akuntansi -->
+    <div class="app-sidebar-section">
+      <div class="app-sidebar-section-header">
+        <span class="app-sidebar-section-title">Laporan & Akuntansi</span>
+        <span class="app-sidebar-section-line"></span>
+      </div>
+      <div class="space-y-1">
+        <button type="button" @click="openView('reports')" class="app-sidebar-item" :class="{ 'is-active': view === 'reports' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('reports', view === 'reports') : ''" x-html="navIcon('reports')"></span>
+          <span class="app-sidebar-label-text flex-1">Laporan Ringkas</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'reports'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('journals')" x-show="user.role === 'Admin' && showAdvancedAccounting" class="app-sidebar-item" :class="{ 'is-active': view === 'journals' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('journals', view === 'journals') : ''" x-html="navIcon('journals')"></span>
+          <span class="app-sidebar-label-text flex-1">Jurnal Umum</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'journals'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" @click="openView('accountingReports')" x-show="user.role === 'Admin' && showAdvancedAccounting" class="app-sidebar-item" :class="{ 'is-active': view === 'accountingReports' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('accountingReports', view === 'accountingReports') : ''" x-html="navIcon('accountingReports')"></span>
+          <span class="app-sidebar-label-text flex-1">Laporan PAP</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'accountingReports'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Group: Pengaturan -->
+    <div class="app-sidebar-section">
+      <div class="app-sidebar-section-header">
+        <span class="app-sidebar-section-title">Aplikasi</span>
+        <span class="app-sidebar-section-line"></span>
+      </div>
+      <div class="space-y-1">
+        <button type="button" @click="openView('settings')" class="app-sidebar-item" :class="{ 'is-active': view === 'settings' }">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('settings', view === 'settings') : ''" x-html="navIcon('settings')"></span>
+          <span class="app-sidebar-label-text flex-1">Pengaturan</span>
+          <span class="app-sidebar-arrow-right" x-show="view === 'settings'"><svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></span>
+        </button>
+        <button type="button" x-show="user.role === 'Admin'" @click="showAdvancedAccounting = !showAdvancedAccounting" class="app-sidebar-item">
+          <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? 'bg-amber-50 text-amber-600 border border-amber-200/60' : ''" x-html="navIcon('mode')"></span>
+          <span class="app-sidebar-label-text flex-1" x-text="showAdvancedAccounting ? 'Tutup Akuntansi' : 'Buka Akuntansi'"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BOTTOM CARD: USER & STYLE SWITCHER -->
+  <div class="app-sidebar-user-card-wrap">
+    <!-- Emerald Mosque Silhouette Artwork (Emerald Mode only) -->
+    <template x-if="sidebarStyle === 'emerald'">
+      <div class="app-sidebar-bottom-artwork" aria-hidden="true">
+        <svg viewBox="0 0 260 32" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="emBtmGold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#C89B3C" stop-opacity="0.3"/>
+              <stop offset="30%" stop-color="#FDE047" stop-opacity="0.95"/>
+              <stop offset="70%" stop-color="#F59E0B" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#C89B3C" stop-opacity="0.3"/>
+            </linearGradient>
+          </defs>
+          <path d="M 65 32 L 65 20 C 65 14 78 10 92 6 C 106 10 119 14 119 20 L 119 32 Z" fill="rgba(16, 185, 129, 0.12)"/>
+          <path d="M 0 28 C 65 15 120 18 175 12 C 215 8 245 16 260 24" stroke="url(#emBtmGold)" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </template>
+
+    <div class="app-sidebar-user-card" :class="sidebarStyle === 'emerald' ? 'user-card-emerald' : 'user-card-glass'">
+      <div class="flex items-center justify-between gap-2 p-1 rounded-xl w-full">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="app-sidebar-avatar" x-text="(user.username || 'A').charAt(0).toUpperCase()"></div>
+          <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-xs truncate" :class="sidebarStyle === 'emerald' ? 'text-white' : 'text-slate-900'" x-text="user.username || 'Admin'"></p>
+            <p class="text-[10px] font-semibold truncate" :class="sidebarStyle === 'emerald' ? 'text-emerald-200' : 'text-slate-500'" x-text="user.role || 'Administrator'"></p>
+          </div>
+        </div>
+        <span class="vip-badge text-[9px] px-1.5 py-0.5 rounded-full shrink-0 font-extrabold">PRO</span>
+      </div>
+
+      <!-- Quick Action Buttons: Style Switcher & Logout -->
+      <div class="flex items-center gap-1.5 w-full mt-0.5">
+        <button type="button" @click="toggleSidebarStyle()" class="app-sidebar-style-btn"
+                :title="sidebarStyle === 'glass' ? 'Beralih ke Gaya Hijau Zamrud' : 'Beralih ke Gaya Glass Modern'">
+          <span x-text="sidebarStyle === 'glass' ? '💎 Glass' : '🌿 Zamrud'"></span>
+          <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.75a.75.75 0 00-.75.75v4.482a.75.75 0 001.5 0v-2.124l.432.43a7 7 0 0011.83-3.113.75.75 0 00-1.45-.25zM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311h-2.433a.75.75 0 000 1.5h4.482a.75.75 0 00.75-.75V2.69a.75.75 0 00-1.5 0v2.124l-.432-.43A7 7 0 003.238 7.497a.75.75 0 001.45.25z" clip-rule="evenodd" />
+          </svg>
+        </button>
+
+        <button type="button" @click="logout()" class="app-sidebar-logout-pill" title="Keluar dari Aplikasi">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- === 2. MOBILE DRAWER SIDEBAR === -->
+<div x-show="mobileMenuOpen" x-cloak
+     x-transition:enter="transition-opacity ease-linear duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition-opacity ease-linear duration-300"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="app-mobile-drawer-backdrop md:hidden"
+     @click="mobileMenuOpen = false"></div>
+
+<aside x-show="mobileMenuOpen" x-cloak
+       x-transition:enter="transform transition ease-in-out duration-300"
+       x-transition:enter-start="-translate-x-full"
+       x-transition:enter-end="translate-x-0"
+       x-transition:leave="transform transition ease-in-out duration-300"
+       x-transition:leave-start="translate-x-0"
+       x-transition:leave-end="-translate-x-full"
+       class="app-mobile-drawer w-[86vw] max-w-[285px] md:hidden"
+       :class="sidebarStyle === 'emerald' ? 'sidebar-emerald' : 'sidebar-glass'"
+       aria-label="Menu samping mobile" @click.outside="mobileMenuOpen = false">
+
+  <!-- Mobile Drawer Header -->
+  <div class="flex items-center justify-between p-2 pb-3 mb-1 border-b" :class="sidebarStyle === 'emerald' ? 'border-white/10' : 'border-slate-200'">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/40 flex items-center justify-center shrink-0 overflow-hidden">
         <template x-if="settings.logo_url">
-            <img :src="settings.logo_url" class="w-11 h-11 object-contain rounded-xl bg-white/95 p-1">
+          <img :src="settings.logo_url" alt="Logo" class="w-full h-full object-contain p-0.5">
         </template>
         <template x-if="!settings.logo_url">
-            <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center">
-                <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
-            </div>
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </template>
-        <div class="min-w-0">
-            <h2 class="text-xl font-semibold leading-tight truncate" x-text="settings.school_name || 'Keuangan Pondok'"></h2>
-            <p class="text-xs text-white/55 truncate">Multipurpose dashboard</p>
-        </div>
+      </div>
+      <div class="min-w-0">
+        <h2 class="text-xs font-black truncate" :class="sidebarStyle === 'emerald' ? 'text-white' : 'text-slate-900'" x-text="settings.school_name || 'Keuangan Pondok'"></h2>
+        <p class="text-[10px]" :class="sidebarStyle === 'emerald' ? 'text-emerald-200' : 'text-slate-500'">Menu Navigasi</p>
+      </div>
     </div>
+    <button type="button" @click="mobileMenuOpen = false" class="p-1 rounded-lg text-lg leading-none font-bold" :class="sidebarStyle === 'emerald' ? 'text-white/80 hover:text-white' : 'text-slate-500 hover:text-slate-900'">&times;</button>
+  </div>
 
-    <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-6">
-        <section class="space-y-2">
-            <p class="sidebar-section-title px-3">Dashboard</p>
-            <button @click="openView('dashboard')" :class="view === 'dashboard' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-all">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                <span class="font-medium">Dashboard Keuangan</span>
-            </button>
-        </section>
+  <!-- Mobile Drawer Nav List -->
+  <nav class="app-sidebar-nav flex-1 py-1 space-y-1">
+    <button type="button" @click="openView('dashboard')" class="app-sidebar-item" :class="{ 'is-active': view === 'dashboard' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('dashboard', view === 'dashboard') : ''" x-html="navIcon('dashboard')"></span>
+      <span class="app-sidebar-label-text flex-1">Dashboard</span>
+    </button>
+    <button type="button" @click="openView('santri')" class="app-sidebar-item" :class="{ 'is-active': view === 'santri' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('santri', view === 'santri') : ''" x-html="navIcon('santri')"></span>
+      <span class="app-sidebar-label-text flex-1">Data Santri</span>
+    </button>
+    <button type="button" @click="openView('billing')" class="app-sidebar-item" :class="{ 'is-active': view === 'billing' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('billing', view === 'billing') : ''" x-html="navIcon('billing')"></span>
+      <span class="app-sidebar-label-text flex-1">Tagihan SPP</span>
+    </button>
+    <button type="button" @click="openView('payments')" class="app-sidebar-item" :class="{ 'is-active': view === 'payments' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('payments', view === 'payments') : ''" x-html="navIcon('payments')"></span>
+      <span class="app-sidebar-label-text flex-1">Pembayaran</span>
+    </button>
+    <button type="button" @click="openView('arrears')" class="app-sidebar-item" :class="{ 'is-active': view === 'arrears' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('arrears', view === 'arrears') : ''" x-html="navIcon('arrears')"></span>
+      <span class="app-sidebar-label-text flex-1">Tunggakan</span>
+    </button>
+    <button type="button" @click="openView('expenses')" class="app-sidebar-item" :class="{ 'is-active': view === 'expenses' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('expenses', view === 'expenses') : ''" x-html="navIcon('expenses')"></span>
+      <span class="app-sidebar-label-text flex-1">Pengeluaran</span>
+    </button>
+    <button type="button" @click="openView('donations')" class="app-sidebar-item" :class="{ 'is-active': view === 'donations' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('donations', view === 'donations') : ''" x-html="navIcon('donations')"></span>
+      <span class="app-sidebar-label-text flex-1">Donasi</span>
+    </button>
+    <button type="button" @click="openView('cash')" class="app-sidebar-item" :class="{ 'is-active': view === 'cash' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('cash', view === 'cash') : ''" x-html="navIcon('cash')"></span>
+      <span class="app-sidebar-label-text flex-1">Buku Kas</span>
+    </button>
+    <button type="button" @click="openView('development')" class="app-sidebar-item" :class="{ 'is-active': view === 'development' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('development', view === 'development') : ''" x-html="navIcon('development')"></span>
+      <span class="app-sidebar-label-text flex-1">Dana Pembangunan</span>
+    </button>
+    <button type="button" @click="openView('reports')" class="app-sidebar-item" :class="{ 'is-active': view === 'reports' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('reports', view === 'reports') : ''" x-html="navIcon('reports')"></span>
+      <span class="app-sidebar-label-text flex-1">Laporan Keuangan</span>
+    </button>
+    <button type="button" @click="openView('settings')" class="app-sidebar-item" :class="{ 'is-active': view === 'settings' }">
+      <span class="app-sidebar-icon-box" :class="sidebarStyle !== 'emerald' ? navIconPastelClass('settings', view === 'settings') : ''" x-html="navIcon('settings')"></span>
+      <span class="app-sidebar-label-text flex-1">Pengaturan</span>
+    </button>
+  </nav>
 
-        <section class="space-y-2">
-            <p class="sidebar-section-title px-3">Pendapatan dan Pengeluaran</p>
-            <p class="sidebar-section-note px-3 -mt-1 text-xs">Kelola kas keluar dan masuk</p>
-            <div class="space-y-1.5">
-                <button @click="openView('santri')" :class="view === 'santri' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="users" class="w-5 h-5"></i><span>Data Santri</span></button>
-                <button @click="openView('billing')" :class="view === 'billing' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="file-text" class="w-5 h-5"></i><span>Tagihan SPP</span></button>
-                <button @click="openView('payments')" :class="view === 'payments' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="credit-card" class="w-5 h-5"></i><span>Pembayaran</span></button>
-                <button @click="openView('arrears')" :class="view === 'arrears' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="clock" class="w-5 h-5"></i><span>Tunggakan</span></button>
-                <button @click="openView('expenses')" :class="view === 'expenses' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="receipt" class="w-5 h-5"></i><span>Pengeluaran</span></button>
-                <button @click="openView('donations')" :class="view === 'donations' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="hand-heart" class="w-5 h-5"></i><span>Donasi</span></button>
-                <button @click="openView('cash')" :class="view === 'cash' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="wallet" class="w-5 h-5"></i><span>Kas</span></button>
-                <button @click="openView('development')" :class="view === 'development' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="landmark" class="w-5 h-5"></i><span>Dana Pembangunan</span></button>
-            </div>
-        </section>
-
-        <section class="space-y-2">
-            <p class="sidebar-section-title px-3">Laporan</p>
-            <p class="sidebar-section-note px-3 -mt-1 text-xs">Ringkasan data operasional</p>
-            <button @click="openView('reports')" :class="view === 'reports' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Laporan Keuangan</span></button>
-            <button @click="openView('journals')" x-show="user.role === 'Admin' && showAdvancedAccounting" :class="view === 'journals' ? 'sidebar-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="book-open" class="w-5 h-5"></i><span>Jurnal</span></button>
-            <button @click="openView('accountingReports')" x-show="user.role === 'Admin' && showAdvancedAccounting" :class="view === 'accountingReports' ? 'sidebar-item-active' : 'text-white/70 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i><span>Laporan Akuntansi</span></button>
-        </section>
-
-        <section class="space-y-2">
-            <p class="sidebar-section-title px-3">Aplikasi</p>
-            <p class="sidebar-section-note px-3 -mt-1 text-xs">Menu pengaturan aplikasi</p>
-            <button @click="openView('settings')" :class="view === 'settings' ? 'sidebar-item-active' : 'text-white/75 hover:bg-white/10 hover:text-white'" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 transition-all"><i data-lucide="settings" class="w-5 h-5"></i><span>Pengaturan</span></button>
-            <button x-show="user.role === 'Admin'" @click="showAdvancedAccounting = !showAdvancedAccounting" class="w-full text-left px-4 py-2.5 rounded-xl flex items-center gap-3 text-white/70 hover:bg-white/10 hover:text-white transition-all">
-                <i data-lucide="shield" class="w-5 h-5"></i>
-                <span>Mode Akuntansi</span>
-            </button>
-        </section>
-    </nav>
-
-    <div class="px-4 pb-5 pt-4 border-t border-white/10">
-        <div class="flex items-center gap-3 px-2 py-3 mb-4">
-            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold" x-text="user.username?.charAt(0).toUpperCase()"></div>
-            <div class="overflow-hidden">
-                <p class="text-sm font-medium truncate text-white" x-text="user.username"></p>
-                <p class="text-xs text-white/55 truncate" x-text="user.role"></p>
-            </div>
-        </div>
-        <button @click="logout" class="w-full bg-white/10 hover:bg-white/15 text-white px-4 py-2.5 rounded-xl flex items-center justify-center gap-3 transition-colors">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span class="text-sm font-medium">Logout</span>
-        </button>
+  <!-- Mobile Drawer Footer User -->
+  <div class="pt-2 border-t" :class="sidebarStyle === 'emerald' ? 'border-white/10' : 'border-slate-200'">
+    <div class="flex items-center justify-between gap-2 p-1">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="app-sidebar-avatar text-xs" x-text="(user.username || 'A').charAt(0).toUpperCase()"></div>
+        <p class="font-bold text-xs truncate" :class="sidebarStyle === 'emerald' ? 'text-white' : 'text-slate-900'" x-text="user.username || 'Admin'"></p>
+      </div>
+      <button type="button" @click="logout()" class="app-sidebar-logout-pill">Keluar</button>
     </div>
+  </div>
 </aside>

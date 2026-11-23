@@ -9,6 +9,14 @@
             loadingWatchdogStartedAt: 0,
             bootstrapping: false,
             mobileMenuOpen: false,
+            mobileMoreOpen: false,
+            sidebarStyle: (function() {
+                try {
+                    return localStorage.getItem('keuangan_sidebar_style') || 'emerald';
+                } catch(e) {
+                    return 'emerald';
+                }
+            })(),
             showAdvancedAccounting: false,
             toasts: [],
             view: 'dashboard',
@@ -1635,8 +1643,8 @@
             openView(viewName) {
                 this.view = viewName;
                 if (viewName === 'settings') this.fetchInstallationManifest();
-                if (viewName === 'settings') this.fetchInstallationManifest();
                 this.mobileMenuOpen = false;
+                this.mobileMoreOpen = false;
                 if (viewName === 'santri') this.fetchSantri(false, false);
                 if (viewName === 'billing') this.fetchSantri(false, false);
                 if (viewName === 'arrears') this.fetchArrears(false, false);
@@ -1659,6 +1667,77 @@
                 if (viewName === 'journals') this.fetchJournals(false, false);
                 if (viewName === 'accountingReports') this.fetchReports(false, false);
                 this.refreshIcons();
+            },
+
+            toggleSidebarStyle() {
+                this.sidebarStyle = this.sidebarStyle === 'glass' ? 'emerald' : 'glass';
+                try {
+                    localStorage.setItem('keuangan_sidebar_style', this.sidebarStyle);
+                } catch (e) {
+                    console.warn('Gagal menyimpan tema sidebar ke localStorage:', e);
+                }
+            },
+
+            navIcon(name) {
+                const icons = {
+                    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h-6"/></svg>',
+                    santri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.354a4 4 0 1 1 0 5.292M15 21H3v-1a6 6 0 0 1 12 0v1zm0 0h6v-1a6 6 0 0 0-9-5.197M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>',
+                    billing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+                    payments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h2"/><path d="M14 15h3"/></svg>',
+                    arrears: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><path d="M12 2v2"/><path d="M12 20v2"/></svg>',
+                    expenses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><line x1="19" y1="19" x2="23" y2="19"/><polyline points="20 16 23 19 20 22"/></svg>',
+                    donations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+                    cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+                    development: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1M9 18h1M14 18h1"/></svg>',
+                    reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+                    journals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
+                    accountingReports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 7l9-4 9 4"/><path d="M6 7l-3 6h6l-3-6"/><path d="M18 7l-3 6h6l-3-6"/><circle cx="6" cy="15" r="1"/><circle cx="18" cy="15" r="1"/></svg>',
+                    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+                    mode: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+                    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>',
+                    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+                    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+                    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>'
+                };
+                return (icons[name] || icons.more).replace('<svg ', '<svg width="22" height="22" ');
+            },
+
+            navIconFullColor(name, isCenter = false) {
+                if (isCenter) {
+                    return '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="12" cy="12" r="10" fill="#042F24" stroke="#041F17" stroke-width="1.5"/><path d="M12 7V17M7 12H17" stroke="#FFE57F" stroke-width="2.5" stroke-linecap="round"/></svg>';
+                }
+                const fullIcons = {
+                    dashboard: '<svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="31" height="31" rx="8.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/><rect x="6.5" y="17" width="5.5" height="11" rx="2.5" fill="#0088FF"/><rect x="14.2" y="11" width="5.5" height="17" rx="2.5" fill="#FFAA00"/><rect x="22" y="6" width="5.5" height="22" rx="2.5" fill="#00C853"/></svg>',
+                    santri: '<svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9.5" cy="13" r="4.5" fill="#38BDF8"/><circle cx="8.5" cy="11.5" r="1.3" fill="#FFFFFF" opacity="0.6"/><path d="M 3 27 C 3 22 6 20 9.5 20 C 12 20 14 21 15 22.5 C 13.5 24.5 12.5 26 12.5 28 L 3 28 Z" fill="#7DD3FC"/><circle cx="24.5" cy="13" r="4.5" fill="#38BDF8"/><circle cx="23.5" cy="11.5" r="1.3" fill="#FFFFFF" opacity="0.6"/><path d="M 31 27 C 31 22 28 20 24.5 20 C 22 20 20 21 19 22.5 C 20.5 24.5 21.5 26 21.5 28 L 31 28 Z" fill="#7DD3FC"/><circle cx="17" cy="11" r="5.5" fill="#00D084" stroke="#FFFFFF" stroke-width="0.8"/><circle cx="15.8" cy="9.2" r="1.5" fill="#FFFFFF" opacity="0.75"/><path d="M 8 28.5 C 8 23 12 20 17 20 C 22 20 26 23 26 28.5 Z" fill="#00A86B" stroke="#FFFFFF" stroke-width="0.8"/></svg>',
+                    arrears: '<svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="28" height="28" rx="8" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.2"/><circle cx="17" cy="17" r="10" fill="#F43F5E" fill-opacity="0.15" stroke="#E11D48" stroke-width="1.5"/><line x1="17" y1="11" x2="17" y2="17" stroke="#E11D48" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="21" r="1.3" fill="#E11D48"/></svg>',
+                    more: '<svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="3.5" width="11.5" height="11.5" rx="3.5" fill="#A78BFA" stroke="#FFFFFF" stroke-width="0.6"/><rect x="18" y="3.5" width="11.5" height="11.5" rx="3.5" fill="#93C5FD" stroke="#FFFFFF" stroke-width="0.6"/><rect x="3.5" y="18" width="11.5" height="11.5" rx="3.5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="0.6"/><rect x="18" y="18" width="11.5" height="11.5" rx="3.5" fill="#FB923C" stroke="#FFFFFF" stroke-width="0.6"/></svg>'
+                };
+                return fullIcons[name] || this.navIcon(name);
+            },
+
+            navIconPastelClass(iconName, isActive) {
+                if (isActive) return 'bg-white/20 text-white shadow-xs';
+                const map = {
+                    dashboard: 'bg-amber-50 text-amber-600 border border-amber-200/60',
+                    santri: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
+                    billing: 'bg-blue-50 text-blue-600 border border-blue-200/60',
+                    payments: 'bg-teal-50 text-teal-600 border border-teal-200/60',
+                    arrears: 'bg-rose-50 text-rose-600 border border-rose-200/60',
+                    expenses: 'bg-red-50 text-red-600 border border-red-200/60',
+                    donations: 'bg-purple-50 text-purple-600 border border-purple-200/60',
+                    cash: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
+                    development: 'bg-indigo-50 text-indigo-600 border border-indigo-200/60',
+                    reports: 'bg-cyan-50 text-cyan-600 border border-cyan-200/60',
+                    journals: 'bg-violet-50 text-violet-600 border border-violet-200/60',
+                    accountingReports: 'bg-sky-50 text-sky-600 border border-sky-200/60',
+                    settings: 'bg-slate-50 text-slate-600 border border-slate-200/60',
+                    mode: 'bg-amber-50 text-amber-600 border border-amber-200/60',
+                    lock: 'bg-amber-50 text-amber-600 border border-amber-200/60',
+                    logout: 'bg-rose-50 text-rose-500 border border-rose-200/60',
+                    menu: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
+                    more: 'bg-purple-50 text-purple-600 border border-purple-200/60'
+                };
+                return map[iconName] || 'bg-slate-100 text-slate-600 border border-slate-200/60';
             },
 
             viewTitle() {
