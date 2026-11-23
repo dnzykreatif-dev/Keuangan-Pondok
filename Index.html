@@ -26,5 +26,14 @@
     <?!= include('QrisModal'); ?>
     <?!= include('AddSantriModal'); ?>
 
+    <script>
+        // Safety watchdog: pastikan splash screen di-hide agar user tidak terperangkap loading jika inisialisasi tertunda
+        setTimeout(function() {
+            var splash = document.getElementById('initial-splash');
+            if (splash && !splash.classList.contains('is-hidden')) {
+                splash.classList.add('is-hidden');
+            }
+        }, 2500);
+    </script>
 </body>
 </html>
