@@ -332,19 +332,45 @@
                 const dashboardKey = this.getDashboardRequestKey();
                 if (!force && this.dataLoaded.dashboardKey === dashboardKey) return;
                 if (showLoading) this.loading = true;
-                google.script.run
-                    .withSuccessHandler(res => {
-                        if (showLoading) this.loading = false;
-                        if (res.ok) {
-                            this.stats = res.data.stats;
-                            this.dashboardData = res.data;
-                            this.dataLoaded.dashboardKey = dashboardKey;
-                        }
-                        else this.notify(res.message, 'error');
-                        this.refreshIcons();
-                    })
-                    .withFailureHandler(err => this.handleFailure(err))
-                    .getDashboardData(this.dashboardFilter.mode, this.dashboardFilter.month, this.dashboardFilter.year);
+
+                const runGasDashboard = () => {
+                    google.script.run
+                        .withSuccessHandler(res => {
+                            if (showLoading) this.loading = false;
+                            if (res.ok) {
+                                this.stats = res.data.stats;
+                                this.dashboardData = res.data;
+                                this.dataLoaded.dashboardKey = dashboardKey;
+                            }
+                            else this.notify(res.message, 'error');
+                            this.refreshIcons();
+                        })
+                        .withFailureHandler(err => this.handleFailure(err))
+                        .getDashboardData(this.dashboardFilter.mode, this.dashboardFilter.month, this.dashboardFilter.year);
+                };
+
+                // Edge Acceleration: Cek Cloudflare D1 Cache (~15ms) khusus mode demo di dnzykreatif.web.id
+                const isDemoHost = window.location.hostname.includes("dnzykreatif.web.id");
+                const isDefaultFilter = !this.dashboardFilter || this.dashboardFilter.mode === 'ALL';
+
+                if (isDemoHost && isDefaultFilter) {
+                    fetch("https://dnzykreatif.web.id/api/demo/keuangan/dashboard")
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.ok && res.data) {
+                                if (showLoading) this.loading = false;
+                                this.stats = res.data.stats || this.stats;
+                                this.dashboardData = res.data;
+                                this.dataLoaded.dashboardKey = dashboardKey;
+                                this.refreshIcons();
+                            } else {
+                                runGasDashboard();
+                            }
+                        })
+                        .catch(() => runGasDashboard());
+                } else {
+                    runGasDashboard();
+                }
             },
 
             fetchSantri(force = false, showLoading = false) {
